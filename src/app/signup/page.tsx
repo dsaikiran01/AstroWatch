@@ -1,94 +1,103 @@
-"use client";
+'use client';
 
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { Container, Typography, Alert, Stack } from "@mui/material";
-import { Auth } from "@supabase/auth-ui-react";
-import { ThemeSupa } from "@supabase/auth-ui-shared";
+import { useEffect, useMemo, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { Container, Typography, Alert, Stack, Button } from '@mui/material';
+import { GitHub, Google } from '@mui/icons-material';
 import Loading from '@/components/loading';
 import CanvasBackground from '@/app/components/CanvasBackground';
 
 export default function SignupPage() {
   const [supabaseClient, setSupabaseClient] = useState<SupabaseClient | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     try {
       setSupabaseClient(createClient());
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Failed to initialize auth";
+      const msg = e instanceof Error ? e.message : 'Failed to initialize auth';
       setError(msg);
     }
   }, []);
 
   const redirectTo = useMemo(
-    () => (typeof window !== "undefined" ? `${window.location.origin}/home` : undefined),
+    () => (typeof window !== 'undefined' ? `${window.location.origin}/home` : undefined),
     []
   );
 
-  const customAppearance = {
-    theme: ThemeSupa,
-    variables: {
-      default: {
-        colors: {
-          brand: '#2563EB',           // primary blue button bg
-          brandAccent: '#1E40AF',     // hover color
-          brandHover: '#1E40AF',
-          brandPressed: '#1E3A8A',
-          inputBorder: '#374151',
-          inputBackground: '#1F2937',
-          inputText: '#D1D5DB',
-          buttonText: '#FFFFFF',
-          anchorTextColor: '#3B82F6',
-        },
-        borderRadius: '0.5rem',
-      },
-    },
-    style: {
-      button: {
-        padding: '14px 28px',
-        fontWeight: '700',
-        fontSize: '1.1rem',
-        boxShadow: '0 4px 14px rgb(37 99 235 / 0.7)',
-        borderRadius: '8px'
-      },
-    },
+  const handleOAuthSignup = async (provider: 'google' | 'github') => {
+    setLoading(true);
+    setError(null);
+    const { error } = await supabaseClient?.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo },
+    }) ?? {};
+    setLoading(false);
+    if (error) setError(error.message);
   };
 
-
   return (
-    <div className="relative min-h-screen bg-neutral-900">
-      {/* Canvas background, absolutely positioned */}
+    <div className="relative min-h-screen bg-neutral-900 flex items-center justify-center">
+      {/* Canvas background */}
       <CanvasBackground />
-
-      {/* Overlay for contrast */}
       <div className="absolute inset-0 bg-black/70" />
 
-      {/* Content container, relative z-index to be above canvas */}
+      {/* Sign Up Form */}
       <Container maxWidth="sm" sx={{ py: 8 }} className="relative z-10">
-        <Stack spacing={3}>
+        <Stack spacing={4} alignItems="center">
           <Typography variant="h4" component="h1" color="white">
             Create your account
           </Typography>
-          {error && <Alert severity="error">{error}</Alert>}
-          {supabaseClient ? (
-            <Auth
-              supabaseClient={supabaseClient}
-              providers={["google", "github"]}
-              onlyThirdPartyProviders // This is removes signup text from tiles but needed
-              redirectTo={redirectTo}
-              appearance={customAppearance}
-              view="sign_up"
-            />
 
-          ) : (
+          {error && (
+            <Alert severity="error" sx={{ width: '100%' }}>
+              {error}
+            </Alert>
+          )}
+
+          {loading ? (
             <Loading />
+          ) : (
+            <Stack spacing={2} width="100%">
+              <Button
+                variant="contained"
+                startIcon={<Google />}
+                onClick={() => handleOAuthSignup('google')}
+                sx={{
+                  backgroundColor: '#ea4335',
+                  '&:hover': { backgroundColor: '#d0382f' },
+                  color: 'white',
+                  py: 1.5,
+                  fontWeight: 600,
+                  borderRadius: 2,
+                  textTransform: 'none',
+                }}
+              >
+                Continue with Google
+              </Button>
+
+              <Button
+                variant="contained"
+                startIcon={<GitHub />}
+                onClick={() => handleOAuthSignup('github')}
+                sx={{
+                  backgroundColor: '#333',
+                  '&:hover': { backgroundColor: '#000' },
+                  color: 'white',
+                  py: 1.5,
+                  fontWeight: 600,
+                  borderRadius: 2,
+                  textTransform: 'none',
+                }}
+              >
+                Continue with GitHub
+              </Button>
+            </Stack>
           )}
         </Stack>
       </Container>
     </div>
   );
 }
-
-
