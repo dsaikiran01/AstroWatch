@@ -1,4 +1,4 @@
-import { CircularProgress, Box } from '@mui/material';
+import { Box, CircularProgress } from "@mui/material";
 
 export default function Loading() {
   return (
@@ -6,7 +6,7 @@ export default function Loading() {
       display="flex"
       justifyContent="center"
       alignItems="center"
-      height="100vh" // Full page height
+      height="100vh"
     >
       <CircularProgress size={60} thickness={4} />
     </Box>

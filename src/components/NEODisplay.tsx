@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 import { NEODetails } from "@/lib/nasa-api";
 import NEOCard from "./NEOCard";
+import NEODetailModal from "./NEODetailModal";
 import { parseISO } from "date-fns";
 
 interface NEODisplayProps {
@@ -31,6 +32,8 @@ type SortOption = "date_asc" | "date_desc" | "name_asc" | "name_desc" | "size_as
 export default function NEODisplay({ neos, loading, onLoadMore, hasMoreData }: NEODisplayProps) {
   const [hazardousFilter, setHazardousFilter] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("date_asc");
+  const [selectedNEO, setSelectedNEO] = useState<NEODetails | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Flatten and filter NEOs
   const filteredAndSortedNeos = useMemo(() => {
@@ -79,9 +82,14 @@ export default function NEODisplay({ neos, loading, onLoadMore, hasMoreData }: N
     return allNeos;
   }, [neos, hazardousFilter, sortBy]);
 
-  const handleViewDetails = (id: string) => {
-    // TODO: Navigate to detail page or open modal
-    console.log("View details for NEO:", id);
+  const handleViewDetails = (neo: NEODetails) => {
+    setSelectedNEO(neo);
+    setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setSelectedNEO(null);
   };
 
   if (Object.keys(neos).length === 0) {
@@ -89,70 +97,79 @@ export default function NEODisplay({ neos, loading, onLoadMore, hasMoreData }: N
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Stack spacing={3}>
-        {/* Filters and Sorting */}
-        <Box display="flex" flexDirection={{ xs: "column", md: "row" }} gap={2} alignItems="center">
-          <FormControl size="small" sx={{ minWidth: 200 }}>
-            <InputLabel>Sort By</InputLabel>
-            <Select
-              value={sortBy}
-              label="Sort By"
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-            >
-              <MenuItem value="date_asc">Date (Earliest First)</MenuItem>
-              <MenuItem value="date_desc">Date (Latest First)</MenuItem>
-              <MenuItem value="name_asc">Name (A-Z)</MenuItem>
-              <MenuItem value="name_desc">Name (Z-A)</MenuItem>
-              <MenuItem value="size_asc">Size (Smallest First)</MenuItem>
-              <MenuItem value="size_desc">Size (Largest First)</MenuItem>
-            </Select>
-          </FormControl>
+    <>
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Stack spacing={3}>
+          {/* Filters and Sorting */}
+          <Box display="flex" flexDirection={{ xs: "column", md: "row" }} gap={2} alignItems="center">
+            <FormControl size="small" sx={{ minWidth: 200 }}>
+              <InputLabel>Sort By</InputLabel>
+              <Select
+                value={sortBy}
+                label="Sort By"
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+              >
+                <MenuItem value="date_asc">Date (Earliest First)</MenuItem>
+                <MenuItem value="date_desc">Date (Latest First)</MenuItem>
+                <MenuItem value="name_asc">Name (A-Z)</MenuItem>
+                <MenuItem value="name_desc">Name (Z-A)</MenuItem>
+                <MenuItem value="size_asc">Size (Smallest First)</MenuItem>
+                <MenuItem value="size_desc">Size (Largest First)</MenuItem>
+              </Select>
+            </FormControl>
 
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={hazardousFilter}
-                onChange={(e) => setHazardousFilter(e.target.checked)}
-              />
-            }
-            label="Show Only Potentially Hazardous"
-          />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={hazardousFilter}
+                  onChange={(e) => setHazardousFilter(e.target.checked)}
+                />
+              }
+              label="Show Only Potentially Hazardous"
+            />
 
-          <Typography variant="body2" color="text.secondary">
-            {filteredAndSortedNeos.length} NEOs found
-          </Typography>
-        </Box>
+            <Typography variant="body2" color="text.secondary">
+              {filteredAndSortedNeos.length} NEOs found
+            </Typography>
+          </Box>
 
-        {/* NEO Grid */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 3 }}>
-          {filteredAndSortedNeos.map(({ neo }) => (
-            <Box key={neo.id}>
-              <NEOCard neo={neo} onViewDetails={handleViewDetails} />
+          {/* NEO Grid */}
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 3 }}>
+            {filteredAndSortedNeos.map(({ neo }) => (
+              <Box key={neo.id}>
+                <NEOCard neo={neo} onClick={() => handleViewDetails(neo)} />
+              </Box>
+            ))}
+          </Box>
+
+          {/* Load More Button */}
+          {hasMoreData && (
+            <Box display="flex" justifyContent="center" pt={2}>
+              <Button
+                variant="outlined"
+                onClick={onLoadMore}
+                disabled={loading}
+                startIcon={loading ? <CircularProgress size={20} /> : null}
+              >
+                {loading ? "Loading..." : "Load More Data"}
+              </Button>
             </Box>
-          ))}
-        </Box>
+          )}
 
-        {/* Load More Button */}
-        {hasMoreData && (
-          <Box display="flex" justifyContent="center" pt={2}>
-            <Button
-              variant="outlined"
-              onClick={onLoadMore}
-              disabled={loading}
-              startIcon={loading ? <CircularProgress size={20} /> : null}
-            >
-              {loading ? "Loading..." : "Load More Data"}
-            </Button>
-          </Box>
-        )}
+          {loading && (
+            <Box display="flex" justifyContent="center" pt={2}>
+              <CircularProgress />
+            </Box>
+          )}
+        </Stack>
+      </Container>
 
-        {loading && (
-          <Box display="flex" justifyContent="center" pt={2}>
-            <CircularProgress />
-          </Box>
-        )}
-      </Stack>
-    </Container>
+      {/* NEO Detail Modal */}
+      <NEODetailModal
+        open={modalOpen}
+        onClose={handleCloseModal}
+        neo={selectedNEO}
+      />
+    </>
   );
 }

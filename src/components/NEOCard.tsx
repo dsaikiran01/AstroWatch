@@ -7,8 +7,7 @@ import {
   Chip, 
   Box, 
   Stack,
-  Link,
-  Button
+  Link
 } from "@mui/material";
 import { Warning, Info } from "@mui/icons-material";
 import { NEODetails } from "@/lib/nasa-api";
@@ -16,10 +15,10 @@ import { format } from "date-fns";
 
 interface NEOCardProps {
   neo: NEODetails;
-  onViewDetails: (id: string) => void;
+  onClick: () => void;
 }
 
-export default function NEOCard({ neo, onViewDetails }: NEOCardProps) {
+export default function NEOCard({ neo, onClick }: NEOCardProps) {
   const closestApproach = neo.close_approach_data[0];
   const avgDiameter = (
     (neo.estimated_diameter.kilometers.estimated_diameter_min + 
@@ -28,12 +27,14 @@ export default function NEOCard({ neo, onViewDetails }: NEOCardProps) {
 
   return (
     <Card 
+      onClick={onClick}
       sx={{ 
         border: neo.is_potentially_hazardous_asteroid ? '2px solid #f44336' : '1px solid #e0e0e0',
         '&:hover': {
           boxShadow: 3,
           transform: 'translateY(-2px)',
-          transition: 'all 0.2s ease-in-out'
+          transition: 'all 0.2s ease-in-out',
+          cursor: 'pointer'
         }
       }}
     >
@@ -86,13 +87,9 @@ export default function NEOCard({ neo, onViewDetails }: NEOCardProps) {
               View on NASA JPL
             </Link>
             
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={() => onViewDetails(neo.id)}
-            >
-              View Details
-            </Button>
+            <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+              Click card for details
+            </Typography>
           </Box>
         </Stack>
       </CardContent>

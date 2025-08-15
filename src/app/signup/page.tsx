@@ -37,7 +37,7 @@ export default function SignupPage() {
           <Auth
             supabaseClient={supabaseClient}
             providers={["google", "github"]}
-            onlyThirdPartyProviders
+            onlyThirdPartyProviders // prop only works when view="sign_in", not view="sign_up"; gives email and password signup options which we aren't using
             redirectTo={redirectTo}
             appearance={{ theme: ThemeSupa }}
             view="sign_up"
