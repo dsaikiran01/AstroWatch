@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cosmic Event Tracker",
+  title: "AstroWatch",
   description: "Track near-Earth objects & cosmic events in real-time",
 };
 

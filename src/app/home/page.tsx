@@ -9,6 +9,7 @@ import NEOSearchForm from '@/components/NEOSearchForm';
 import NEODisplay from '@/components/NEODisplay';
 import { nasaClient, type NEODetails } from '@/lib/nasa-api';
 import { addDays, format } from 'date-fns';
+import CanvasBackground from '@/app/components/CanvasBackground';
 
 export default function HomePage() {
   const [username, setUsername] = useState<string>("");
@@ -24,7 +25,7 @@ export default function HomePage() {
     try {
       // Check if we have a valid session
       const { data: { session }, error } = await supabase.auth.getSession();
-      
+
       if (error || !session) {
         router.push("/login");
         return;
@@ -34,16 +35,16 @@ export default function HomePage() {
       const user = session.user;
       const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email || "User";
       setUsername(name);
-      
+
       // Store JWT in localStorage for future use
       localStorage.setItem("supabase_jwt", session.access_token);
-      
+
       // Load initial NEO data
       try {
         setSearchLoading(true);
         const startDate = format(new Date(), 'yyyy-MM-dd');
         const endDate = format(currentEndDate, 'yyyy-MM-dd');
-        
+
         const response = await nasaClient.searchNEOs({ start_date: startDate, end_date: endDate });
         setNeos(response.near_earth_objects);
       } catch (err) {
@@ -68,7 +69,7 @@ export default function HomePage() {
     try {
       setSearchLoading(true);
       setError(null);
-      
+
       const response = await nasaClient.searchNEOs({ start_date: startDate, end_date: endDate });
       setNeos(response.near_earth_objects);
       setCurrentEndDate(new Date(endDate));
@@ -86,9 +87,9 @@ export default function HomePage() {
       const newEndDate = addDays(currentEndDate, 7);
       const startDate = format(addDays(currentEndDate, 1), 'yyyy-MM-dd');
       const endDate = format(newEndDate, 'yyyy-MM-dd');
-      
+
       const response = await nasaClient.searchNEOs({ start_date: startDate, end_date: endDate });
-      
+
       // Merge new data with existing data
       setNeos(prevNeos => {
         const merged = { ...prevNeos };
@@ -101,7 +102,7 @@ export default function HomePage() {
         });
         return merged;
       });
-      
+
       setCurrentEndDate(newEndDate);
     } catch (err) {
       console.error("Load more failed:", err);
@@ -131,45 +132,55 @@ export default function HomePage() {
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Stack spacing={4}>
-        {/* Header */}
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography variant="h4">Hi {username}!</Typography>
-          <Button onClick={handleSignOut} variant="outlined">
-            Logout
-          </Button>
-        </Box>
+    <div className="relative min-h-screen bg-neutral-900 text-white">
+      {/* Background Canvas */}
+      <CanvasBackground />
+      <div className="absolute inset-0 bg-black/70 z-0" />
 
-        {/* Error Display */}
-        {error && (
-          <Alert severity="error" onClose={() => setError(null)}>
-            {error}
-          </Alert>
-        )}
+      {/* Main Content */}
+      <div className="relative z-10">
+        <Container maxWidth="lg" sx={{ py: 4 }}>
+          <Stack spacing={4}>
+            {/* Header */}
+            <Box display="flex" justifyContent="space-between" alignItems="center">
+              <Typography variant="h4">Hi {username}!</Typography>
+              <Button onClick={handleSignOut} variant="outlined" sx={{ color: '#ccc', borderColor: '#555' }}>
+                Logout
+              </Button>
+            </Box>
 
-        {/* NEO Search Form */}
-        <NEOSearchForm onSearch={handleSearch} loading={searchLoading} />
+            {/* Error Display */}
+            {error && (
+              <Alert severity="error" onClose={() => setError(null)}>
+                {error}
+              </Alert>
+            )}
 
-        {/* NEO Display */}
-        {Object.keys(neos).length > 0 && (
-          <NEODisplay
-            neos={neos}
-            loading={searchLoading}
-            onLoadMore={handleLoadMore}
-            hasMoreData={true} // Always show load more for incremental loading
-          />
-        )}
+            {/* NEO Search Form */}
+            <NEOSearchForm onSearch={handleSearch} loading={searchLoading} />
 
-        {/* Initial Loading State */}
-        {Object.keys(neos).length === 0 && !searchLoading && (
-          <Box textAlign="center" py={8}>
-            <Typography variant="h6" color="text.secondary">
-              Use the search form above to find Near-Earth Objects
-            </Typography>
-          </Box>
-        )}
-      </Stack>
-    </Container>
+            {/* NEO Display */}
+            {Object.keys(neos).length > 0 && (
+              <NEODisplay
+                neos={neos}
+                loading={searchLoading}
+                onLoadMore={handleLoadMore}
+                hasMoreData={true}
+              />
+            )}
+
+            {/* Initial Loading State */}
+            {Object.keys(neos).length === 0 && !searchLoading && (
+              <Box textAlign="center" py={8}>
+                <Typography variant="h6" color="text.secondary">
+                  Use the search form above to find Near-Earth Objects
+                </Typography>
+              </Box>
+            )}
+          </Stack>
+        </Container>
+      </div>
+    </div>
+
   );
 }
