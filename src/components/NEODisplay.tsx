@@ -98,71 +98,132 @@ export default function NEODisplay({ neos, loading, onLoadMore, hasMoreData }: N
 
   return (
     <>
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Stack spacing={3}>
-          {/* Filters and Sorting */}
-          <Box display="flex" flexDirection={{ xs: "column", md: "row" }} gap={2} alignItems="center">
-            <FormControl size="small" sx={{ minWidth: 200 }}>
-              <InputLabel>Sort By</InputLabel>
-              <Select
-                value={sortBy}
-                label="Sort By"
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-              >
-                <MenuItem value="date_asc">Date (Earliest First)</MenuItem>
-                <MenuItem value="date_desc">Date (Latest First)</MenuItem>
-                <MenuItem value="name_asc">Name (A-Z)</MenuItem>
-                <MenuItem value="name_desc">Name (Z-A)</MenuItem>
-                <MenuItem value="size_asc">Size (Smallest First)</MenuItem>
-                <MenuItem value="size_desc">Size (Largest First)</MenuItem>
-              </Select>
-            </FormControl>
+      <Container maxWidth="lg" sx={{ py: 4, color: '#fff' }}>
+  <Stack spacing={3}>
+    {/* Filters and Sorting */}
+    <Box
+      display="flex"
+      flexDirection={{ xs: "column", md: "row" }}
+      gap={2}
+      alignItems="center"
+      sx={{ color: '#fff' }}
+    >
+      <FormControl
+        size="small"
+        sx={{
+          minWidth: 200,
+          '& .MuiInputLabel-root': { color: '#fff' },
+          '& .MuiOutlinedInput-root': {
+            color: '#fff',
+            '& fieldset': {
+              borderColor: 'rgba(255,255,255,0.5)',
+            },
+            '&:hover fieldset': {
+              borderColor: '#fff',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#3b82f6',
+            },
+          },
+          '& .MuiSelect-icon': {
+            color: '#fff',
+          }
+        }}
+      >
+        <InputLabel sx={{ color: '#fff' }}>Sort By</InputLabel>
+        <Select
+          value={sortBy}
+          label="Sort By"
+          onChange={(e) => setSortBy(e.target.value as SortOption)}
+          sx={{
+            color: '#fff',
+          }}
+          MenuProps={{
+            PaperProps: {
+              sx: {
+                bgcolor: '#121212',
+                color: '#fff',
+                '& .MuiMenuItem-root': {
+                  color: '#fff',
+                },
+                '& .MuiMenuItem-root.Mui-selected': {
+                  backgroundColor: '#3b82f6',
+                },
+                '& .MuiMenuItem-root.Mui-selected:hover': {
+                  backgroundColor: '#2563eb',
+                },
+              },
+            },
+          }}
+        >
+          <MenuItem value="date_asc">Date (Earliest First)</MenuItem>
+          <MenuItem value="date_desc">Date (Latest First)</MenuItem>
+          <MenuItem value="name_asc">Name (A-Z)</MenuItem>
+          <MenuItem value="name_desc">Name (Z-A)</MenuItem>
+          <MenuItem value="size_asc">Size (Smallest First)</MenuItem>
+          <MenuItem value="size_desc">Size (Largest First)</MenuItem>
+        </Select>
+      </FormControl>
 
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={hazardousFilter}
-                  onChange={(e) => setHazardousFilter(e.target.checked)}
-                />
-              }
-              label="Show Only Potentially Hazardous"
-            />
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={hazardousFilter}
+            onChange={(e) => setHazardousFilter(e.target.checked)}
+            sx={{
+              color: '#fff',
+              '&.Mui-checked': {
+                color: '#3b82f6',
+              },
+            }}
+          />
+        }
+        label={<Typography sx={{ color: '#fff' }}>Show Only Potentially Hazardous</Typography>}
+      />
 
-            <Typography variant="body2" color="text.secondary">
-              {filteredAndSortedNeos.length} NEOs found
-            </Typography>
-          </Box>
+      <Typography variant="body2" sx={{ color: '#dceb10ff' }}>
+        {filteredAndSortedNeos.length} NEOs found
+      </Typography>
+    </Box>
 
-          {/* NEO Grid */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 3 }}>
-            {filteredAndSortedNeos.map(({ neo }) => (
-              <Box key={neo.id}>
-                <NEOCard neo={neo} onClick={() => handleViewDetails(neo)} />
-              </Box>
-            ))}
-          </Box>
+    {/* NEO Grid */}
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
+        gap: 3,
+      }}
+    >
+      {filteredAndSortedNeos.map(({ neo }) => (
+        <Box key={neo.id}>
+          <NEOCard neo={neo} onClick={() => handleViewDetails(neo)} />
+        </Box>
+      ))}
+    </Box>
 
-          {/* Load More Button */}
-          {hasMoreData && (
-            <Box display="flex" justifyContent="center" pt={2}>
-              <Button
-                variant="outlined"
-                onClick={onLoadMore}
-                disabled={loading}
-                startIcon={loading ? <CircularProgress size={20} /> : null}
-              >
-                {loading ? "Loading..." : "Load More Data"}
-              </Button>
-            </Box>
-          )}
+    {/* Load More Button */}
+    {hasMoreData && (
+      <Box display="flex" justifyContent="center" pt={2}>
+        <Button
+          variant="outlined"
+          onClick={onLoadMore}
+          disabled={loading}
+          startIcon={loading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : null}
+          sx={{ color: '#fff', borderColor: '#fff', '&:hover': { borderColor: '#3b82f6', color: '#3b82f6' } }}
+        >
+          {loading ? "Loading..." : "Load More Data"}
+        </Button>
+      </Box>
+    )}
 
-          {loading && (
-            <Box display="flex" justifyContent="center" pt={2}>
-              <CircularProgress />
-            </Box>
-          )}
-        </Stack>
-      </Container>
+    {loading && (
+      <Box display="flex" justifyContent="center" pt={2}>
+        <CircularProgress sx={{ color: '#fff' }} />
+      </Box>
+    )}
+  </Stack>
+</Container>
+
 
       {/* NEO Detail Modal */}
       <NEODetailModal

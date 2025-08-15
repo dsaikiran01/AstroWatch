@@ -30,11 +30,12 @@ export default function NEOCard({ neo, onClick }: NEOCardProps) {
       onClick={onClick}
       sx={{ 
         border: neo.is_potentially_hazardous_asteroid ? '2px solid #f44336' : '1px solid #e0e0e0',
+        backgroundColor: '#f5f5f5',
         '&:hover': {
           boxShadow: 3,
           transform: 'translateY(-2px)',
           transition: 'all 0.2s ease-in-out',
-          cursor: 'pointer'
+          cursor: 'pointer',
         }
       }}
     >

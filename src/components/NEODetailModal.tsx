@@ -57,7 +57,8 @@ export default function NEODetailModal({ open, onClose, neo }: NEODetailModalPro
       PaperProps={{
         sx: {
           borderRadius: 2,
-          maxHeight: '90vh'
+          maxHeight: '90vh',
+          backgroundColor: '#f5f5f5'
         }
       }}
     >

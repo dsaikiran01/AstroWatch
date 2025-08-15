@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { 
-  Box, 
-  Button, 
-  Container, 
-  Typography, 
+import {
+  Box,
+  Button,
+  Container,
+  Typography,
   Stack,
-  Alert 
+  Alert
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -44,13 +44,27 @@ export default function NEOSearchForm({ onSearch, loading }: NEOSearchFormProps)
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
-      <Stack spacing={3}>
-        <Typography variant="h5" component="h2">
+      <Stack spacing={3} sx={{ color: '#fff' }}>
+        <Typography variant="h5" component="h2" sx={{ color: '#fff' }}>
           Search Near-Earth Objects
         </Typography>
-        
-        {error && <Alert severity="error">{error}</Alert>}
-        
+
+        {error && (
+          <Alert
+            severity="error"
+            onClose={() => setError(null)}
+            sx={{
+              backgroundColor: 'rgba(244, 67, 54, 0.1)',
+              color: '#fff',
+              '& .MuiAlert-icon': { color: '#fff' },
+              '& .MuiAlert-message': { color: '#fff' },
+              '& .MuiButtonBase-root.MuiIconButton-root': { color: '#fff' },
+            }}
+          >
+            {error}
+          </Alert>
+        )}
+
         <Box component="form" noValidate>
           <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems="center">
             <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -61,11 +75,30 @@ export default function NEOSearchForm({ onSearch, loading }: NEOSearchFormProps)
                 slotProps={{
                   textField: {
                     fullWidth: true,
-                    size: "small"
+                    size: "small",
+                    sx: {
+                      bgcolor: '#1f2937',
+                      input: { color: '#fff' },
+                      label: { color: '#fff !important' },
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: 'rgba(255,255,255,0.5)',
+                        },
+                        '&:hover fieldset': {
+                          borderColor: '#fff',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: '#3b82f6',
+                        },
+                      },
+                      '& .MuiFormHelperText-root': {
+                        color: '#fff',
+                      }
+                    }
                   }
                 }}
               />
-              
+
               <DatePicker
                 label="End Date"
                 value={endDate}
@@ -73,12 +106,31 @@ export default function NEOSearchForm({ onSearch, loading }: NEOSearchFormProps)
                 slotProps={{
                   textField: {
                     fullWidth: true,
-                    size: "small"
+                    size: "small",
+                    sx: {
+                      bgcolor: '#1f2937',
+                      input: { color: '#fff' },
+                      label: { color: '#fff !important' },
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: 'rgba(255,255,255,0.5)',
+                        },
+                        '&:hover fieldset': {
+                          borderColor: '#fff',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: '#3b82f6',
+                        },
+                      },
+                      '& .MuiFormHelperText-root': {
+                        color: '#fff',
+                      }
+                    }
                   }
                 }}
               />
             </LocalizationProvider>
-            
+
             <Button
               variant="contained"
               onClick={handleSearch}
@@ -91,5 +143,7 @@ export default function NEOSearchForm({ onSearch, loading }: NEOSearchFormProps)
         </Box>
       </Stack>
     </Container>
+
+
   );
 }
